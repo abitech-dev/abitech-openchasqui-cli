@@ -30,3 +30,13 @@ export function ruc(random: Random, holder: "person" | "company" = "company"): s
 export function mobilePhone(random: Random): string {
   return `9${random.digits(8)}`;
 }
+
+/** Interbank account code (CCI), twenty digits. */
+export function cci(random: Random): string {
+  return random.digits(20);
+}
+
+/** Bank account number of thirteen digits, as most Peruvian banks print it. */
+export function bankAccount(random: Random): string {
+  return random.digits(13);
+}

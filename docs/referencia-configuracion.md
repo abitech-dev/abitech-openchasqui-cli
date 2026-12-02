@@ -77,6 +77,13 @@ SUNAT válido:
 }
 ```
 
+También llena con su formato la provincia, el código postal, el país, la
+cuenta bancaria de 13 dígitos, el CCI de 20, los archivos en base64 (una
+imagen PNG válida) y el nombre de una empresa cuando el objeto lleva RUC y no
+apellidos. Un campo cuyo valor depende del caso, como un motivo, un estado o
+un código interno, queda como `"string"` para que se vea que hay que
+completarlo.
+
 ## Overlays
 
 Un overlay renombra, reagrupa o recorta la colección sin tocar el contrato. Dos

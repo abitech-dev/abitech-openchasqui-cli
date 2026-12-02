@@ -1,9 +1,13 @@
 import {
+  bankAccount,
+  cci,
+  company,
   createRandom,
   dni,
   mobilePhone,
   type Person,
   person,
+  postalCode,
   type Random,
   ruc,
   type Ubigeo,
@@ -30,6 +34,8 @@ export class ExampleBuilder {
   private readonly random: Random;
   private person: Person | undefined;
   private place: Ubigeo | undefined;
+  private companyName: string | undefined;
+  private isCompany = false;
 
   constructor(
     private readonly model: ApiModel,
@@ -86,10 +92,21 @@ export class ExampleBuilder {
   }
 
   private object(schema: JsonSchema, depth: number, seen: Set<string>): Record<string, unknown> {
-    const previous = { person: this.person, place: this.place };
+    const previous = {
+      person: this.person,
+      place: this.place,
+      companyName: this.companyName,
+      isCompany: this.isCompany,
+    };
+    const properties = (schema.properties as Record<string, JsonSchema> | undefined) ?? {};
+    const keys = Object.keys(properties).map((key) => key.toLowerCase());
     this.person = undefined;
     this.place = undefined;
-    const properties = (schema.properties as Record<string, JsonSchema> | undefined) ?? {};
+    this.companyName = undefined;
+    // A RUC without surnames belongs to a company, so its name is a company's.
+    this.isCompany =
+      keys.some((key) => /^ruc|ruc$/.test(key)) &&
+      !keys.some((key) => /paterno|materno|apellido|lastname|surname/.test(key));
     const result: Record<string, unknown> = {};
     for (const [key, child] of Object.entries(properties)) {
       const value = this.build(key, child, depth + 1, seen);
@@ -97,8 +114,7 @@ export class ExampleBuilder {
         result[key] = value;
       }
     }
-    this.person = previous.person;
-    this.place = previous.place;
+    Object.assign(this, previous);
     return result;
   }
 
@@ -109,6 +125,7 @@ export class ExampleBuilder {
     }
     const key = name.toLowerCase().replace(/[^a-z]/g, "");
     const someone = this.currentPerson();
+    if (/base64|byte/.test(name.toLowerCase())) return PNG_PIXEL;
     if (/email|correo/.test(key)) return someone.email;
     if (/password|clave|contrasena/.test(key)) return "Example#2026";
     if (/url|uri|link|enlace|website/.test(key)) return "https://example.com";
@@ -117,11 +134,21 @@ export class ExampleBuilder {
       if (/dni|documentnumber|numberdocument|numerodocumento|nrodocumento/.test(key))
         return dni(this.random);
       if (/phone|celular|telefono|movil|mobile/.test(key)) return mobilePhone(this.random);
+      if (/^cci|cci$|interbancari/.test(key)) return cci(this.random);
+      if (/accountnumber|numerocuenta|nrocuenta|cuentabancaria/.test(key))
+        return bankAccount(this.random);
       if (/ubigeo/.test(key)) return this.currentPlace().code;
-      if (/departamento|department/.test(key)) return this.currentPlace().department;
+      if (/depart|region/.test(key)) return this.currentPlace().department;
+      if (/provinc/.test(key)) return this.currentPlace().province;
       if (/distrito|district/.test(key)) return this.currentPlace().district;
+      if (/codigopostal|postalcode|zipcode/.test(key)) return postalCode(this.currentPlace());
+      if (/^(country|pais)/.test(key)) return "Perú";
     }
-    if (/razonsocial|businessname|company|empresa/.test(key)) return "Example S.A.C.";
+    if (
+      /razonsocial|businessname|company|empresa/.test(key) ||
+      (this.isCompany && /^(name|nombre|tradename|nombrecomercial)/.test(key))
+    )
+      return this.currentCompany();
     if (/fullname|nombrecompleto/.test(key)) return someone.fullName;
     if (/materno|maternal/.test(key)) return someone.maternalSurname;
     if (/paterno|paternal/.test(key)) return someone.paternalSurname;
@@ -144,7 +171,19 @@ export class ExampleBuilder {
     this.place ??= ubigeo(this.random);
     return this.place;
   }
+
+  private currentCompany(): string {
+    if (this.data !== "es-pe") {
+      return "Example S.A.C.";
+    }
+    this.companyName ??= company(this.random);
+    return this.companyName;
+  }
 }
+
+/** A valid 1×1 PNG, so a field that decodes an image accepts it. */
+const PNG_PIXEL =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 const FORMATS: Readonly<Record<string, string>> = {
   date: "2026-01-15",

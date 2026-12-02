@@ -58,7 +58,89 @@ const customer = {
   },
 };
 
+const PNG_PIXEL =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+const registration = {
+  openapi: "3.1.0",
+  info: { title: "Registration", version: "1" },
+  paths: {
+    "/registrations": {
+      post: {
+        operationId: "register",
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  country: { type: "string" },
+                  departament: { type: "string" },
+                  province: { type: "string" },
+                  region: { type: "string" },
+                  codigoPostal: { type: "string" },
+                  accountNumber: { type: "string" },
+                  accountNumberCci: { type: "string" },
+                  fileBase64: { type: "string" },
+                  documentPhotoFrontByte: { type: "string" },
+                  motivo: { type: "string" },
+                  estado: { type: "string" },
+                  accion: { type: "string" },
+                  empresa: {
+                    type: "object",
+                    properties: {
+                      ruc: { type: "string" },
+                      name: { type: "string" },
+                      tradeName: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {},
+      },
+    },
+  },
+};
+
+async function registrationBody(data: string): Promise<Record<string, any>> {
+  const loaded = await openApiLoader.load(registration, { reader, options: {} });
+  const model = await examplesGenerator.generate(loaded, { reader, options: { data } });
+  return op(model, "register").requestBody?.content[0]?.example as Record<string, any>;
+}
+
 describe("examplesGenerator", () => {
+  it("fills Peruvian place, bank and file fields with values of the right format", async () => {
+    const body = await registrationBody("es-pe");
+    const place = DEPARTMENT_CAPITALS.find((capital) => capital.department === body.departament);
+
+    expect(body.country).toBe("Perú");
+    expect(place).toBeDefined();
+    expect(body.province).toBe(place?.province);
+    expect(body.region).toBe(body.departament);
+    expect(body.codigoPostal).toBe(`${place?.code.slice(0, 2)}001`);
+    expect(body.accountNumber).toMatch(/^\d{13}$/);
+    expect(body.accountNumberCci).toMatch(/^\d{20}$/);
+    expect(body.fileBase64).toBe(PNG_PIXEL);
+    expect(body.documentPhotoFrontByte).toBe(PNG_PIXEL);
+  });
+
+  it("names a company after a company when the object carries a RUC", async () => {
+    const peruvian = (await registrationBody("es-pe")).empresa;
+    expect(peruvian.name).toMatch(/ S\.A\.C\.$/);
+    expect(peruvian.tradeName).toBe(peruvian.name);
+    expect((await registrationBody("generic")).empresa.name).toBe("Example S.A.C.");
+  });
+
+  it("leaves a visible placeholder where the value depends on the case", async () => {
+    const body = await registrationBody("es-pe");
+    expect(body.motivo).toBe("string");
+    expect(body.estado).toBe("string");
+    expect(body.accion).toBe("string");
+  });
+
   it("keeps the examples the contract already declares", async () => {
     const model = await petstore();
     expect(op(model, "listPets").parameters[0]?.example).toBe(20);
@@ -87,11 +169,13 @@ describe("examplesGenerator", () => {
     expect(body.dni).toMatch(/^[1-9]\d{7}$/);
     expect(isValidRuc(body.ruc ?? "")).toBe(true);
     expect(body.telefono).toMatch(/^9\d{8}$/);
-    expect(DEPARTMENT_CAPITALS).toContainEqual({
-      code: body.ubigeo,
-      department: body.departamento,
-      district: body.distrito,
-    });
+    expect(DEPARTMENT_CAPITALS).toContainEqual(
+      expect.objectContaining({
+        code: body.ubigeo,
+        department: body.departamento,
+        district: body.distrito,
+      }),
+    );
     expect(body.correo?.endsWith("@example.com")).toBe(true);
     expect(
       body.correo?.startsWith(

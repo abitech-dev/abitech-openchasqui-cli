@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  bankAccount,
+  cci,
+  company,
   createRandom,
   dni,
   FEMALE_NAMES,
@@ -85,5 +88,21 @@ describe("generators", () => {
 
   it("uses six-digit INEI codes", () => {
     expect(ubigeo(createRandom("ubigeo")).code).toMatch(/^\d{2}0101$/);
+  });
+
+  it("names the province of each capital district", () => {
+    const random = createRandom("province");
+    for (let i = 0; i < 50; i++) expect(ubigeo(random).province).toMatch(/^\p{L}[\p{L} ]+$/u);
+  });
+
+  it("builds a CCI of twenty digits and an account number of thirteen", () => {
+    const random = createRandom("bank");
+    expect(cci(random)).toMatch(/^\d{20}$/);
+    expect(bankAccount(random)).toMatch(/^\d{13}$/);
+  });
+
+  it("names companies with a surname and S.A.C.", () => {
+    const random = createRandom("company");
+    for (let i = 0; i < 50; i++) expect(company(random)).toMatch(/^\p{L}+ \p{L}+ S\.A\.C\.$/u);
   });
 });

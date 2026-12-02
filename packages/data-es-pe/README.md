@@ -8,7 +8,7 @@
 [![CI](https://github.com/abitech-dev/abitech-openchasqui-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/abitech-dev/abitech-openchasqui-cli/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/abitech-dev/abitech-openchasqui-cli/blob/main/LICENSE)
 
-Datos de prueba peruanos, sintéticos y deterministas: nombres como los devuelve RENIEC, DNI, RUC con dígito verificador SUNAT, celulares y ubigeo. Sirve también fuera de OpenChasqui, en cualquier prueba.
+Datos de prueba peruanos, sintéticos y deterministas: nombres como los devuelve RENIEC, DNI, RUC con dígito verificador SUNAT, celulares, ubigeo con provincia y código postal, cuentas bancarias, CCI y nombres de empresa. Sirve también fuera de OpenChasqui, en cualquier prueba.
 
 ## Instalación
 
@@ -24,10 +24,13 @@ Requiere Node.js 22 o superior.
 
 ```ts
 import {
+  cci,
+  company,
   createRandom,
   dni,
   isValidRuc,
   person,
+  postalCode,
   ruc,
   ubigeo,
 } from "@abitechdev/openchasqui-data-es-pe";
@@ -41,7 +44,10 @@ cliente.email; // "jorge.diaz@example.com"
 
 dni(random); // "91836612"
 ruc(random, "company"); // "20288603341"
-ubigeo(random); // { code: "010101", department: "Amazonas", district: "Chachapoyas" }
+const lugar = ubigeo(random); // { code: "150101", department: "Lima", province: "Lima", district: "Lima" }
+postalCode(lugar); // "15001"
+cci(random); // "00219312345678901234"
+company(random); // "Inversiones Quispe S.A.C."
 isValidRuc("20131312955"); // true
 ```
 
