@@ -65,6 +65,9 @@ export async function run(config: OpenChasquiConfig, options: RunOptions): Promi
   }
 
   let model = await loader.load(document, context);
+  if (config.name) {
+    model = { ...model, info: { ...model.info, title: config.name } };
+  }
   for (const plugin of options.plugins) {
     if (plugin.kind === "transformer") {
       model = await plugin.transform(model, context);

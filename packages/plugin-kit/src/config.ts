@@ -5,6 +5,8 @@ export interface OpenChasquiConfig {
   readonly version: typeof CONFIG_VERSION;
   /** Path to the OpenAPI document, relative to the configuration file. */
   readonly source: string;
+  /** Collection name. Defaults to the contract's `info.title`. */
+  readonly name?: string;
   /** Overlay 1.0 documents, applied in order. */
   readonly overlays?: readonly string[];
   readonly environments?: Readonly<Record<string, EnvironmentConfig>>;

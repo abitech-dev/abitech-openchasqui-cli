@@ -62,6 +62,25 @@ async function expectError(promise: Promise<unknown>, code: string): Promise<voi
   expect((error as OpenChasquiError).code).toBe(code);
 }
 
+describe("collection name", () => {
+  it("uses the configured name over the contract title", async () => {
+    let seen = "";
+    const spy: Emitter = {
+      name: "fake-emitter",
+      kind: "emitter",
+      apiVersion: 1,
+      target: "fake",
+      emit: async ({ model }) => {
+        seen = model.info.title;
+        return [];
+      },
+    };
+    const named: OpenChasquiConfig = { ...config, name: "Good Money API" };
+    await run(named, { reader, plugins: [loader(), spy] });
+    expect(seen).toBe("Good Money API");
+  });
+});
+
 describe("run", () => {
   it("runs loader, transformers, generators, validators and emitters in that order", async () => {
     const calls: string[] = [];

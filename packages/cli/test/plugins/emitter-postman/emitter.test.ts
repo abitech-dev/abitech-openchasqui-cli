@@ -61,6 +61,11 @@ beforeAll(async () => {
 });
 
 describe("postmanEmitter", () => {
+  it("names the environment after the environment alone", () => {
+    const env = files.find((f) => f.path.includes("environment"));
+    expect(JSON.parse(env?.contents ?? "{}").name).toBe("qa");
+  });
+
   it("emits the collection and one environment per definition", () => {
     expect(files.map((file) => file.path)).toEqual([
       "petstore.postman_collection.json",
