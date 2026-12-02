@@ -119,6 +119,9 @@ export class ExampleBuilder {
   }
 
   private text(name: string, schema: JsonSchema): string {
+    if (schema.format === "email") {
+      return this.currentPerson().email;
+    }
     const byFormat = FORMATS[String(schema.format)];
     if (byFormat) {
       return byFormat;

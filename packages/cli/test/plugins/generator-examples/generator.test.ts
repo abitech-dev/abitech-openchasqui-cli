@@ -86,6 +86,7 @@ const registration = {
                   motivo: { type: "string" },
                   estado: { type: "string" },
                   accion: { type: "string" },
+                  contacto: { type: "string", format: "email" },
                   empresa: {
                     type: "object",
                     properties: {
@@ -125,6 +126,12 @@ describe("examplesGenerator", () => {
     expect(body.accountNumberCci).toMatch(/^\d{20}$/);
     expect(body.fileBase64).toBe(PNG_PIXEL);
     expect(body.documentPhotoFrontByte).toBe(PNG_PIXEL);
+  });
+
+  it("gives an email-format field the Peruvian person's address", async () => {
+    const { contacto } = await registrationBody("es-pe");
+    expect(contacto).toMatch(/^[a-z]+\.[a-z]+@example\.com$/);
+    expect(contacto).not.toBe("jane.doe@example.com");
   });
 
   it("names a company after a company when the object carries a RUC", async () => {
