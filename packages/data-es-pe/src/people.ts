@@ -87,6 +87,13 @@ export function person(random: Random): Person {
   };
 }
 
+const COMPANY_KINDS = ["Inversiones", "Comercial", "Servicios", "Corporación", "Distribuidora"];
+
+/** Company name with a surname and S.A.C., the usual form in Peru. */
+export function company(random: Random): string {
+  return `${random.pick(COMPANY_KINDS)} ${random.pick(SURNAMES)} S.A.C.`;
+}
+
 function ascii(text: string): string {
   return text
     .normalize("NFD")
