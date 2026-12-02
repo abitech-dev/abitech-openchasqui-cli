@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow dispatches CI on its own pull request.
+  workflow_dispatch:
 
 permissions:
   contents: read

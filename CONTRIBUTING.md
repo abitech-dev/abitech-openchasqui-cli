@@ -41,9 +41,10 @@ project license, as described in the
 ## Releases
 
 Nobody publishes from a laptop. When changesets reach `main`, the release
-workflow opens a "version packages" pull request; merging it publishes every
-package to npm through trusted publishing, with provenance, and creates the
-GitHub release. All packages share one version.
+workflow opens a "version packages" pull request and dispatches CI on it,
+since a pull request opened by a workflow starts no checks. Merging it
+publishes every package to npm through trusted publishing, with provenance,
+and creates the GitHub release. All packages share one version.
 
 ## Code of conduct
 

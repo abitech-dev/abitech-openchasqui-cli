@@ -37,6 +37,7 @@ jobs:
     needs: select-mode
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -51,6 +52,11 @@ jobs:
           script: pnpm changeset version
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
+      # A pull request opened with GITHUB_TOKEN starts no workflows; a dispatch does.
+      - name: Run CI on the release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref changeset-release/main
 
   pack:
     name: Verify and pack
