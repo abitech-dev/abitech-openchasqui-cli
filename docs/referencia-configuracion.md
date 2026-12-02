@@ -8,6 +8,7 @@ generó sus primeras colecciones y quiere ajustarlas.
 ```yaml
 version: 1
 source: openapi.yaml
+name: Petstore API
 overlays: [names.overlay.yaml]
 data: es-pe
 targets: [postman, bruno]
@@ -25,6 +26,7 @@ environments:
 | `source`       | sí          | Documento OpenAPI 3.0 o 3.1, en JSON o YAML                           |
 | `targets`      | sí          | `postman`, `bruno` o ambos                                            |
 | `output`       | sí          | Carpeta de las colecciones, una subcarpeta por destino                |
+| `name`         | no          | Nombre de la colección; por defecto, el `info.title` del contrato     |
 | `overlays`     | no          | Documentos [Overlay 1.0](https://spec.openapis.org/overlay/v1.0.html) |
 | `data`         | no          | Ejemplos sintéticos: `generic` (por defecto) o `es-pe`                |
 | `environments` | no          | Variables y nombres de secretos por entorno                           |

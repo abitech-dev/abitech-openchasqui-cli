@@ -38,7 +38,7 @@ function emit({ model, environments, variables }: EmitInput): EmittedFile[] {
   for (const environment of environments) {
     files.push({
       path: `${slug}-${slugify(environment.name)}.postman_environment.json`,
-      contents: toJson(toEnvironment(model, environment)),
+      contents: toJson(toEnvironment(environment)),
     });
   }
   return files;
@@ -234,9 +234,9 @@ function script(test: TestCase): string[] {
   }
 }
 
-function toEnvironment(model: ApiModel, environment: EnvironmentDefinition): Json {
+function toEnvironment(environment: EnvironmentDefinition): Json {
   return {
-    name: `${model.info.title} ${environment.name}`,
+    name: environment.name,
     values: [
       ...Object.entries(environment.variables).map(([key, value]) => ({
         key,
