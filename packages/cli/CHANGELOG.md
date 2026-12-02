@@ -1,5 +1,19 @@
 # @abitechdev/openchasqui
 
+## 0.3.0
+
+### Minor Changes
+
+- 7774efc: Add a `name` option to override the contract title as the collection
+  name, and name Postman environments after the environment alone
+  instead of prefixing the collection name.
+
+### Patch Changes
+
+- Updated dependencies [7774efc]
+  - @abitechdev/openchasqui-plugin-kit@0.3.0
+  - @abitechdev/openchasqui-data-es-pe@0.3.0
+
 ## 0.2.2
 
 ### Patch Changes
