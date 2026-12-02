@@ -1,5 +1,21 @@
 # @abitechdev/openchasqui
 
+## 0.4.0
+
+### Minor Changes
+
+- cf4973a: Fill more fields with values of the right format: province, postal code
+  and country for `es-pe`, bank account numbers and CCI, base64 files as a
+  valid PNG, and a company name when an object carries a RUC without
+  surnames. An email-format field takes the example person's address. Fields whose value depends on the case keep the `"string"`
+  placeholder so users see what to complete.
+
+### Patch Changes
+
+- Updated dependencies [cf4973a]
+  - @abitechdev/openchasqui-data-es-pe@0.4.0
+  - @abitechdev/openchasqui-plugin-kit@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
